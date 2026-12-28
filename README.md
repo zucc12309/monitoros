@@ -1,6 +1,6 @@
 # MonitorOS
 
-Turn a Windows PC, MacBook or mini PC into a Smart TV without replacing its OS. You get a couch-friendly launcher, your streaming apps, free public-domain films, local media through mpv, and an iPhone remote. Switch back to the normal desktop at any time.
+Turn a Windows PC, MacBook or mini PC into a Smart TV without replacing its OS. Open streaming apps, play local media through mpv, or [use up to four phones as controllers](#games-and-phone-controllers). Switch back to the normal desktop at any time.
 
 **Status:** MVP on macOS (built and tested). Windows support is compile-checked but not yet run on hardware. See [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) and [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
@@ -38,7 +38,19 @@ Unsigned builds open after right-click › Open.
 | Watch Netflix, Prime, JioHotstar… | Pick the app. It opens full screen inside MonitorOS; use **← MonitorOS** at top-left to come back. If a service won't play protected video there, switch Settings › Playback to **Chrome/Edge app window** |
 | Watch free films | **Free**: public-domain films play in MonitorOS's own player |
 | Play your files | **Library** › Add folder (MKV/HEVC/subtitles via mpv) |
-| Use your iPhone | Settings › iPhone Remote › Start, scan the QR code, approve on the TV, type the code. Inside Netflix & co. the D-pad moves between titles and Back steps back. The touchpad becomes the computer's mouse (1 finger moves, tap clicks, 2 fingers scroll; macOS asks once for Accessibility). **Home** returns to MonitorOS. The remote also works in any other app in front (keys + mouse), and **⛶ Full screen** fills the screen with whatever app is showing |
+| Use your iPhone | Settings › iPhone Remote › Start, scan the QR code and approve the phone on the TV. The D-pad moves between titles. On the touchpad, drag to move, tap to click or scroll with two fingers. **Home** returns to MonitorOS. |
+
+## Games and phone controllers
+
+I tested the multiplayer flow with **Mario Kart Wii**. This repository contains the MonitorOS launcher, controller and Dolphin integration, not the game, game assets, texture packs or emulator.
+
+1. Install Dolphin separately. On the TV, open **Games** and use **Locate Dolphin** if prompted. Choose a local game file you own.
+2. Choose **Pair a phone**. Connect phones to the same trusted Wi-Fi network, scan the QR code and approve each device on the TV.
+3. Tap **Controller** on each phone. Match the player number to the TV lobby, then choose **Play** on the TV. Use **Remove** to free a slot or **Stop game** to end the session.
+
+The [phone controller](apps/remote/src/controller.ts) sends input through the paired remote connection. The [session manager](crates/gaming-core) assigns player slots and reserves them briefly on disconnect. A [local DSU bridge](crates/gamepad-bridge) passes input to Dolphin on the same computer. See the [Games screen](apps/desktop/src/pages/Games.tsx) and [integration tests](crates/gamepad-bridge/tests/fake_dolphin.rs).
+
+Run `npm test` and `cargo test --locked -p gamepad-bridge -p gaming-core` to check pairing, controller layout and input isolation without a game file.
 
 ### What plays inside MonitorOS's own player
 
